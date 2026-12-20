@@ -1,0 +1,62 @@
+name: VS Code extension
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Check and package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check JavaScript syntax
+        shell: bash
+        run: find src -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+      - name: Check release tag against package.json
+        if: github.ref_type == 'tag'
+        run: |
+          node -e '
+            const expectedTag = `v${require("./package.json").version}`;
+            const actualTag = process.env.GITHUB_REF_NAME;
+            if (actualTag !== expectedTag) {
+              console.error(`Release tag must match package.json. Expected ${expectedTag}, got ${actualTag}.`);
+              process.exitCode = 1;
+            }
+          '
+      - name: Build VSIX
+        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --skip-license --out simple-discord-rpc.vsix
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: simple-discord-rpc
+          path: simple-discord-rpc.vsix
+          if-no-files-found: error
+
+  publish:
+    name: Publish to Visual Studio Marketplace
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: simple-discord-rpc
+      - name: Publish VSIX with Trusted Publishing
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath simple-discord-rpc.vsix
