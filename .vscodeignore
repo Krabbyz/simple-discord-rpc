@@ -1,4 +1,6 @@
 .vscode/**
+assets/icon.png
+assets/preview.png
 .github/**
 .gitignore
 *.vsix
