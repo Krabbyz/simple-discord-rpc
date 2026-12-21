@@ -1,32 +1,19 @@
 {
   "name": "simple-discord-rpc",
   "displayName": "Simple Discord RPC",
-  "description": "Show Visual Studio Code in your Discord profile.",
-  "version": "0.1.1",
-  "publisher": "local-dev",
+  "description": "Show Playing Visual Studio Code on your Discord profile automatically.",
+  "version": "0.1.2",
+  "publisher": "Krabbyz",
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": ["Other"],
+  "keywords": ["discord", "rich presence", "rpc"],
   "main": "./src/extension.js",
   "extensionKind": ["ui"],
   "activationEvents": ["onStartupFinished"],
-  "contributes": {
-    "configuration": {
-      "title": "Simple Discord RPC",
-      "properties": {
-        "simpleDiscordRpc.applicationId": {
-          "type": "string",
-          "default": "",
-          "pattern": "^(?:[0-9]{17,20})?$",
-          "scope": "application",
-          "description": "Application ID from the Discord Developer Portal. Name the Discord application Visual Studio Code."
-        }
-      }
-    },
-    "capabilities": {
-      "untrustedWorkspaces": { "supported": true },
-      "virtualWorkspaces": { "supported": true }
-    }
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": { "supported": true }
   }
 }
