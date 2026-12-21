@@ -1,8 +1,8 @@
 {
   "name": "simple-discord-rpc",
   "displayName": "Simple Discord RPC",
-  "description": "Show Playing Visual Studio Code on your Discord profile automatically.",
-  "version": "0.1.2",
+  "description": "A Simple Discord Rich Presence extension for Visual Studio Code",
+  "version": "0.1.3",
   "publisher": "Krabbyz",
   "engines": {
     "vscode": "^1.85.0"
